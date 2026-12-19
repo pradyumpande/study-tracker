@@ -20,6 +20,24 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Profiles and where progress is saved
+
+On first visit the app asks you to create a profile (a name and a passcode of 4+ characters),
+or to pick an existing one. Each profile's progress is stored on the server, so it survives
+redeploys and follows you across devices. Progress already saved in a browser from before
+profiles existed can be brought into the first profile you create there.
+
+Storage is picked from environment variables:
+
+| Host | Set | Data lives in |
+| --- | --- | --- |
+| Vercel / Netlify / any serverless host | `KV_REST_API_URL` + `KV_REST_API_TOKEN` (Vercel KV / Upstash integration) or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Redis |
+| VPS, Docker, Render/Railway with a disk | `DATA_DIR` (optional, default `./.data`) | JSON files; put `DATA_DIR` on a persistent volume |
+
+Serverless hosts wipe their file system on every deploy, so they **need** the Redis variables.
+Optional: `SESSION_SECRET` signs the login cookie (one is generated and stored if unset),
+`STORAGE_PREFIX` namespaces the Redis keys (default `study-tracker:`).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
